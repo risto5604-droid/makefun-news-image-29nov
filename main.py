@@ -263,38 +263,39 @@ class Canvas:
 
 
 # -------------------------------------------------------------- story data
-# 6 heroes: (region, headline, detail, scene key)
+# 6 heroes: (region, headline, detail, scene key, date, source)
 HEROES = [
     ("EUROPE",
      "SPAIN VOTES - SNAP ELECTION TODAY",
      "Sanchez called the vote hoping for a majority; polls put the left "
      "behind. PP + Vox coalition most likely; 176 seats needed.",
-     "spain"),
+     "spain", "29 NOV 2026", "REUTERS"),
     ("LATIN AMERICA",
-     "VENEZUELA EARTHQUAKE - TOLL PASSES 1,700",
-     "Twin quakes in La Guaira; 12,000+ affected. Aftershock M4.6-5.1; "
-     "100+ missing after their hotel collapsed.",
-     "venezuela"),
+     "ECUADOR VOTES - 13.8M ELECT 5,700+ LOCAL OFFICIALS",
+     "Ecuador votes today: 13.8m elect 5,700+ officials + 7 CPCCS "
+     "members; opposition barred; Guayaquil mayor jailed; El Nino "
+     "floods, 2,500 sites ready.",
+     "ecuador", "29 NOV 2026", "EFE/CNE"),
     ("EAST ASIA",
      "TAIWAN VOTES - KMT HOLDS TAIPEI",
      "DPP flips Taichung; KMT 12 of 22 posts. Nuclear referendum passes "
      "62%; China sent 33 warplanes, 8 warships.",
-     "taiwan"),
+     "taiwan", "28 NOV 2026", "AFP"),
     ("OCEANIA",
      "VICTORIA LANDSLIDE - 12 YEARS OF LABOR END",
      "Liberal-National coalition wins 48+ of 88 seats. Jess Wilson, 36, "
      "youngest and first woman premier.",
-     "victoria"),
+     "victoria", "28 NOV 2026", "REUTERS"),
     ("EUROPE",
      "UKRAINE - RECORD DRONE NIGHT",
      "Russia launches 162 drones; Ukraine downs 141. Sea drones sink the "
      "corvette Merkury; flotilla to Libya turns back.",
-     "ukraine"),
+     "ukraine", "28 NOV 2026", "KYIV INDEPENDENT"),
     ("MIDDLE EAST",
      "IRAN BLOCKADE - US DISABLES A TANKER",
      "Pacific Archer stopped in the Gulf of Oman; Tehran threatens reply. "
      "Brent crude $95.44; Hormuz threat SEVERE.",
-     "gulf"),
+     "gulf", "26-27 NOV 2026", "CENTCOM/REUTERS"),
 ]
 
 # 5 extra drawn scenes strip: (label, sublabel, scene key)
@@ -378,7 +379,7 @@ PINS = [
     (430, 892, 5),    # South / Central Asia
     (352, 908, 6),    # Africa
     (70, 886, 7),     # North America
-    (128, 916, 8),    # Latin America
+    (110, 914, 8),    # Latin America (Ecuador)
     (505, 916, 9),    # Oceania
     (120, 882, 10),   # Markets (New York)
     (396, 902, 11),   # Sport (Qatar)
@@ -422,28 +423,35 @@ def scene_spain(cv, x, y, w, h):
     person(cv, x + 305, y + h - 46, 26, PURPLE)
 
 
-def scene_venezuela(cv, x, y, w, h):
-    cv.rect(x, y, w, h, (222, 206, 178))                    # dusty sky
-    cv.rect(x, y + h - 18, w, 18, (70, 140, 190))           # La Guaira coast
-    # cracked buildings, leaning
-    cv.poly([(x + 20, y + h - 18), (x + 26, y + 26), (x + 78, y + 20),
-             (x + 84, y + h - 18)], (150, 145, 135))
-    cv.poly([(x + 100, y + h - 18), (x + 106, y + 40), (x + 150, y + 34),
-             (x + 156, y + h - 18)], (120, 115, 108))
-    cv.rect(x + 170, y + 52, 60, h - 70, (170, 165, 155))
-    # cracks
-    cv.line(x + 40, y + 30, x + 52, y + 48, BLACK)
-    cv.line(x + 52, y + 48, x + 44, y + 66, BLACK)
-    cv.line(x + 120, y + 42, x + 130, y + 60, BLACK)
-    cv.line(x + 130, y + 60, x + 122, y + 76, BLACK)
-    # rubble triangles at the base
-    cv.tri(x + 30, y + h - 18, x + 70, y + h - 18, x + 50, y + h - 38, (90, 85, 78))
-    cv.tri(x + 90, y + h - 18, x + 140, y + h - 18, x + 115, y + h - 32, (105, 100, 92))
-    # rescue workers in orange helmets
-    for px in (x + 200, x + 232, x + 264):
-        person(cv, px, y + h - 44, 26, ORANGE)
-        cv.circle(px, y + h - 40, 5, ORANGE)
-    cv.line(x + 250, y + h - 30, x + 290, y + h - 44, BLACK)
+def scene_ecuador(cv, x, y, w, h):
+    cv.rect(x, y, w, h, SKY)
+    # Andes mountains backdrop, snowcapped
+    cv.tri(x, y + h - 20, x + 90, y + h - 20, x + 45, y + 12, (90, 110, 140))
+    cv.tri(x + 60, y + h - 20, x + 170, y + h - 20, x + 115, y + 4, (70, 95, 125))
+    cv.tri(x + 140, y + h - 20, x + 240, y + h - 20, x + 190, y + 16, (90, 110, 140))
+    cv.tri(x + 35, y + 22, x + 55, y + 22, x + 45, y + 12, WHITE)
+    cv.tri(x + 105, y + 14, x + 125, y + 14, x + 115, y + 4, WHITE)
+    cv.rect(x, y + h - 20, w, 20, (190, 185, 170))          # plaza
+    # polling station building
+    cv.rect(x + 14, y + 34, 96, h - 54, (240, 228, 200))
+    cv.tri(x + 8, y + 34, x + 116, y + 34, x + 62, y + 20, RED)
+    cv.rect(x + 52, y + h - 46, 20, 26, (90, 60, 40))       # door
+    # Ecuador flag on a pole: yellow-blue-red bands
+    cv.vline(x + w - 40, y + 8, 46, BLACK)
+    cv.rect(x + w - 39, y + 10, 30, 7, GOLD)
+    cv.rect(x + w - 39, y + 17, 30, 5, BLUE)
+    cv.rect(x + w - 39, y + 22, 30, 5, RED)
+    # ballot boxes
+    cv.rect(x + 130, y + h - 50, 40, 28, WHITE)
+    cv.frame(x + 130, y + h - 50, 40, 28, BLACK)
+    cv.rect(x + 142, y + h - 54, 16, 4, WHITE)
+    cv.rect(x + 178, y + h - 50, 40, 28, WHITE)
+    cv.frame(x + 178, y + h - 50, 40, 28, BLACK)
+    cv.text(x + 130, y + 6, "QUITO", 1, INK)
+    # queue of voters
+    person(cv, x + 240, y + h - 44, 26, BLUE)
+    person(cv, x + 268, y + h - 44, 26, GREEN)
+    person(cv, x + 296, y + h - 44, 26, ORANGE)
 
 
 def scene_taiwan(cv, x, y, w, h):
@@ -654,7 +662,7 @@ def scene_cairo(cv, x, y, w, h):
 
 SCENES = {
     "spain": scene_spain,
-    "venezuela": scene_venezuela,
+    "ecuador": scene_ecuador,
     "taiwan": scene_taiwan,
     "victoria": scene_victoria,
     "ukraine": scene_ukraine,
@@ -678,7 +686,7 @@ def draw_header(cv):
 
 def draw_heroes(cv):
     panel_w, panel_h = 332, 160
-    for i, (region, head, detail, key) in enumerate(HEROES):
+    for i, (region, head, detail, key, date, source) in enumerate(HEROES):
         col = i % 3
         row = i // 3
         x = 8 + col * (panel_w + 6)
@@ -694,6 +702,9 @@ def draw_heroes(cv):
         lines = wrap_text(detail, 52)[:3]
         for j, ln in enumerate(lines):
             cv.text(x + 8, y + 119 + j * 10, ln, 1, INK_SOFT)
+        # date label + source tag
+        cv.text(x + 8, y + 149, "%s - SOURCE: %s" % (date, source), 1,
+                REGION_COLORS[region])
 
 
 def draw_scene_strip(cv):
@@ -777,10 +788,10 @@ def draw_map_strip(cv):
 
 def draw_footer(cv):
     cv.rect(8, 960, 1008, 56, INK)
-    cv.text(16, 972, "29 NOVEMBER 2026 - VERIFIED", 2, WHITE)
-    cv.text(16, 996,
-            "SOURCES: REUTERS - BBC - AP - AFP - KYIV INDEPENDENT - CENTCOM",
-            1, (200, 210, 230))
+    cv.text(16, 980,
+            "29 NOVEMBER 2026 - SOURCES: REUTERS / AP / AFP / EFE / CNE / "
+            "KYIV INDEPENDENT / CENTCOM",
+            1, WHITE)
     cv.text(700, 978, "42 STORIES | 12 REGIONS | 12 SCENES", 1, GOLD)
     cv.text(700, 996, "NEWS-IMAGE-20261129", 1, (200, 210, 230))
 
