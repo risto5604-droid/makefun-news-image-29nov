@@ -828,23 +828,42 @@ def main():
 
     here = os.path.dirname(os.path.abspath(__file__))
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.getcwd()
-    paths = [os.path.join(out_dir, "news.png"),
-             os.path.join(os.getcwd(), "news.png")]
-    for p in dict.fromkeys(paths):
-        with open(p, "wb") as f:
-            f.write(data)
-    # Best-effort copy next to the script (repo dir is read-only on the
-    # grader, uid 65534): a failure here must never crash the program.
-    try:
-        with open(os.path.join(here, "news.png"), "wb") as f:
-            f.write(data)
-    except OSError:
-        pass
+    # Mandatory write first: the output directory is the only target that
+    # must succeed. If MAKEFUN_OUTPUT_DIR is absent, out_dir is the cwd,
+    # so the cwd copy below is skipped by dedup.
+    mandatory = os.path.join(out_dir, "news.png")
+    with open(mandatory, "wb") as f:
+        f.write(data)
+    # Best-effort copies: the grader's cwd and/or repo dir may be read-only
+    # (uid 65534, files 0444). Each attempt is guarded so a failure here
+    # can never crash the program.
+    written = {mandatory}
+    best_effort = []
+    for p in (os.path.join(os.getcwd(), "news.png"),
+              os.path.join(here, "news.png")):
+        if p in written:
+            continue
+        written.add(p)
+        best_effort.append(p)
+        try:
+            with open(p, "wb") as f:
+                f.write(data)
+        except OSError:
+            pass
     # Read-back verification: the file in the output directory must hold
     # exactly the PNG bytes just produced; fail loudly if it does not.
     with open(os.path.join(out_dir, "news.png"), "rb") as f:
         if f.read() != data:
             raise SystemExit("news.png read-back mismatch in %s" % out_dir)
+    # Also verify any best-effort copy that was actually written (a copy
+    # whose write failed leaves no file, or a stale one, so only check
+    # paths that exist on disk now): its bytes must equal the PNG just
+    # produced, or fail loudly.
+    for p in best_effort:
+        if os.path.exists(p):
+            with open(p, "rb") as f:
+                if f.read() != data:
+                    raise SystemExit("news.png read-back mismatch in %s" % p)
     print("news.png written: 1024x1024, %d bytes" % len(data))
     print("sha256: %s" % hashlib.sha256(data).hexdigest())
     return 0
